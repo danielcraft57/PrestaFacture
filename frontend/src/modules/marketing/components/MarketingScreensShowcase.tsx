@@ -1,8 +1,10 @@
 import { Box, Container, Grid, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
 import { ScrollReveal } from './ScrollReveal'
 import { OverflowScreenshotFrame, type ResponsiveFrameHeight } from './OverflowScreenshotFrame'
 import { ScreenshotLightbox } from './ScreenshotLightbox'
+import { hoverTransition, inViewOnce, revealUpItem, staggerContainer } from '../motion/tokens'
 
 export type MarketingScreenItem = {
   slug: string
@@ -98,6 +100,7 @@ export function MarketingScreensShowcase({
   screens = MARKETING_SHOWCASE_SCREENS,
 }: MarketingScreensShowcaseProps) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null)
+  const reduce = useReducedMotion()
 
   const lightboxItems = useMemo(
     () =>
@@ -130,27 +133,40 @@ export function MarketingScreensShowcase({
           </Typography>
         </ScrollReveal>
 
-        <Grid container spacing={{ xs: 2.5, sm: 3 }}>
+        <Grid
+          container
+          spacing={{ xs: 2.5, sm: 3 }}
+          component={motion.div}
+          variants={reduce ? undefined : staggerContainer(0.05)}
+          initial={reduce ? false : 'hidden'}
+          whileInView={reduce ? undefined : 'visible'}
+          viewport={inViewOnce}
+        >
           {screens.map((screen, i) => (
-            <Grid key={screen.slug} size={{ xs: 12, sm: 6, lg: 3 }}>
-              <ScrollReveal delayMs={i * 60}>
-                <Typography
-                  variant="subtitle2"
-                  fontWeight={700}
-                  sx={{ mb: { xs: 1, md: 1.25 }, px: 0.5, fontSize: { xs: '0.875rem', md: '0.9375rem' } }}
-                >
-                  {screen.label}
-                </Typography>
-                <OverflowScreenshotFrame
-                  src={`${CAPTURE_BASE}/${screen.slug}.png`}
-                  alt={screen.alt}
-                  frameHeight={screen.frameHeight ?? SHOWCASE_FRAME_MAX}
-                  durationSec={screen.durationSec ?? 11}
-                  distanceRatio={screen.distanceRatio ?? 0.5}
-                  delaySec={screen.delaySec ?? 0}
-                  onOpenLightbox={() => setLightboxIndex(i)}
-                />
-              </ScrollReveal>
+            <Grid
+              key={screen.slug}
+              size={{ xs: 12, sm: 6, lg: 3 }}
+              component={motion.div}
+              variants={reduce ? undefined : revealUpItem}
+              whileHover={reduce ? undefined : { y: -4 }}
+              transition={hoverTransition}
+            >
+              <Typography
+                variant="subtitle2"
+                fontWeight={700}
+                sx={{ mb: { xs: 1, md: 1.25 }, px: 0.5, fontSize: { xs: '0.875rem', md: '0.9375rem' } }}
+              >
+                {screen.label}
+              </Typography>
+              <OverflowScreenshotFrame
+                src={`${CAPTURE_BASE}/${screen.slug}.png`}
+                alt={screen.alt}
+                frameHeight={screen.frameHeight ?? SHOWCASE_FRAME_MAX}
+                durationSec={screen.durationSec ?? 11}
+                distanceRatio={screen.distanceRatio ?? 0.5}
+                delaySec={screen.delaySec ?? 0}
+                onOpenLightbox={() => setLightboxIndex(i)}
+              />
             </Grid>
           ))}
         </Grid>

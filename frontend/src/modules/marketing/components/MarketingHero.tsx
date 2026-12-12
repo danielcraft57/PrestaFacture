@@ -1,15 +1,11 @@
 import type { ReactNode } from 'react'
 import { Box, Container, Typography, Button, Chip, Stack } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
-import { keyframes } from '@mui/system'
+import { motion, useReducedMotion } from 'motion/react'
 import { FloatingOrbs } from './FloatingOrbs'
 import type { MarketingCta } from '../constants/siteContent'
 import { GA_EVENTS, trackMarketingCtaClick } from '../../../config/analyticsEvents'
-
-const fadeInUp = keyframes`
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-`
+import { heroContainer, heroItem, heroTransition } from '../motion/tokens'
 
 type MarketingHeroProps = {
   title: ReactNode
@@ -23,6 +19,9 @@ type MarketingHeroProps = {
   visual?: ReactNode
 }
 
+/**
+ * Hero marketing avec entrée staggered Motion (badge, titre, CTA, visuel).
+ */
 export function MarketingHero({
   title,
   subtitle,
@@ -34,6 +33,7 @@ export function MarketingHero({
   analyticsSection = 'hero',
 }: MarketingHeroProps) {
   const showSecondary = secondaryCta != null
+  const reduce = useReducedMotion()
 
   const handleCtaClick = (cta: MarketingCta, role: 'primary' | 'secondary'): void => {
     const event =
@@ -67,92 +67,115 @@ export function MarketingHero({
           }}
         >
           <Box
+            component={motion.div}
+            variants={reduce ? undefined : heroContainer}
+            initial={reduce ? false : 'hidden'}
+            animate={reduce ? undefined : 'visible'}
             sx={{
               flex: 1,
               maxWidth: visual ? 560 : 720,
-              animation: `${fadeInUp} 0.65s ease-out`,
               textAlign: { xs: 'center', md: visual ? 'left' : 'center' },
             }}
           >
             {badge && (
-              <Chip
-                label={badge}
-                size="small"
-                sx={{
-                  mb: 2,
-                  bgcolor: 'rgba(255,255,255,0.18)',
-                  color: 'white',
-                  fontWeight: 600,
-                  border: '1px solid rgba(255,255,255,0.25)',
-                }}
-              />
+              <Box component={motion.div} variants={reduce ? undefined : heroItem}>
+                <Chip
+                  label={badge}
+                  size="small"
+                  sx={{
+                    mb: 2,
+                    bgcolor: 'rgba(255,255,255,0.18)',
+                    color: 'white',
+                    fontWeight: 600,
+                    border: '1px solid rgba(255,255,255,0.25)',
+                  }}
+                />
+              </Box>
             )}
-            <Typography
-              variant="h1"
-              sx={{
-                fontSize: { xs: '2rem', sm: '2.5rem', md: compact ? '2.5rem' : '3.25rem' },
-                fontWeight: 800,
-                lineHeight: 1.15,
-                mb: 2,
-              }}
-            >
-              {title}
-            </Typography>
-            <Typography
-              variant="h6"
-              sx={{
-                fontSize: { xs: '1rem', md: '1.2rem' },
-                opacity: 0.95,
-                fontWeight: 400,
-                lineHeight: 1.6,
-                mb: 4,
-              }}
-            >
-              {subtitle}
-            </Typography>
-            <Stack
-              direction={{ xs: 'column', sm: 'row' }}
-              spacing={2}
-              flexWrap="wrap"
-              justifyContent={{ xs: 'center', md: visual ? 'flex-start' : 'center' }}
-            >
-              <Button
-                component={RouterLink}
-                to={primaryCta.to}
-                variant="contained"
-                size="large"
-                onClick={() => handleCtaClick(primaryCta, 'primary')}
+            <Box component={motion.div} variants={reduce ? undefined : heroItem}>
+              <Typography
+                variant="h1"
                 sx={{
-                  bgcolor: 'white',
-                  color: '#0f766e',
-                  fontWeight: 600,
-                  px: 3.5,
-                  '&:hover': { bgcolor: 'rgba(255,255,255,0.92)' },
+                  fontSize: { xs: '2rem', sm: '2.5rem', md: compact ? '2.5rem' : '3.25rem' },
+                  fontWeight: 800,
+                  lineHeight: 1.15,
+                  mb: 2,
                 }}
               >
-                {primaryCta.label}
-              </Button>
-              {showSecondary && secondaryCta && (
+                {title}
+              </Typography>
+            </Box>
+            <Box component={motion.div} variants={reduce ? undefined : heroItem}>
+              <Typography
+                variant="h6"
+                sx={{
+                  fontSize: { xs: '1rem', md: '1.2rem' },
+                  opacity: 0.95,
+                  fontWeight: 400,
+                  lineHeight: 1.6,
+                  mb: 4,
+                }}
+              >
+                {subtitle}
+              </Typography>
+            </Box>
+            <Box component={motion.div} variants={reduce ? undefined : heroItem}>
+              <Stack
+                direction={{ xs: 'column', sm: 'row' }}
+                spacing={2}
+                flexWrap="wrap"
+                justifyContent={{ xs: 'center', md: visual ? 'flex-start' : 'center' }}
+              >
                 <Button
                   component={RouterLink}
-                  to={secondaryCta.to}
-                  variant="outlined"
+                  to={primaryCta.to}
+                  variant="contained"
                   size="large"
-                  onClick={() => handleCtaClick(secondaryCta, 'secondary')}
+                  onClick={() => handleCtaClick(primaryCta, 'primary')}
                   sx={{
-                    borderColor: 'rgba(255,255,255,0.75)',
-                    color: 'white',
+                    bgcolor: 'white',
+                    color: '#0f766e',
+                    fontWeight: 600,
                     px: 3.5,
-                    '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' },
+                    transition: 'transform 0.2s ease, background-color 0.2s ease',
+                    '&:hover': { bgcolor: 'rgba(255,255,255,0.92)', transform: 'translateY(-2px)' },
                   }}
                 >
-                  {secondaryCta.label}
+                  {primaryCta.label}
                 </Button>
-              )}
-            </Stack>
+                {showSecondary && secondaryCta && (
+                  <Button
+                    component={RouterLink}
+                    to={secondaryCta.to}
+                    variant="outlined"
+                    size="large"
+                    onClick={() => handleCtaClick(secondaryCta, 'secondary')}
+                    sx={{
+                      borderColor: 'rgba(255,255,255,0.75)',
+                      color: 'white',
+                      px: 3.5,
+                      transition: 'transform 0.2s ease, background-color 0.2s ease',
+                      '&:hover': {
+                        borderColor: 'white',
+                        bgcolor: 'rgba(255,255,255,0.1)',
+                        transform: 'translateY(-2px)',
+                      },
+                    }}
+                  >
+                    {secondaryCta.label}
+                  </Button>
+                )}
+              </Stack>
+            </Box>
           </Box>
           {visual && (
-            <Box sx={{ flex: 1, width: '100%', maxWidth: 440, animation: `${fadeInUp} 0.8s ease-out 0.15s both` }}>
+            <Box
+              component={motion.div}
+              initial={reduce ? false : { opacity: 0, y: 24, scale: 0.98 }}
+              animate={reduce ? undefined : { opacity: 1, y: 0, scale: 1 }}
+              transition={{ ...heroTransition, delay: reduce ? 0 : 0.2 }}
+              sx={{ flex: 1, width: '100%', maxWidth: 440 }}
+            >
               {visual}
             </Box>
           )}

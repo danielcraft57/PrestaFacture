@@ -173,7 +173,7 @@ export function LandingPage() {
         <Grid container spacing={2}>
           {VALUE_PROPOSITIONS.map((item, i) => (
             <Grid key={item.title} size={{ xs: 12, md: 4 }}>
-              <ScrollReveal delayMs={i * 50}>
+              <ScrollReveal delayMs={i * 60}>
                 <Card variant="outlined" sx={{ height: '100%', borderRadius: 3, textAlign: 'center' }}>
                   <CardContent>
                     <RocketLaunchIcon color="primary" sx={{ mb: 1 }} />
@@ -273,7 +273,7 @@ export function LandingPage() {
         <Grid container spacing={3}>
           {REFORM_HIGHLIGHTS.map((item, i) => (
             <Grid key={item.title} size={{ xs: 12, md: 4 }}>
-              <ScrollReveal delayMs={i * 60}>
+              <ScrollReveal delayMs={i * 70}>
                 <Card variant="outlined" sx={{ height: '100%', borderRadius: 3 }}>
                   <CardContent>
                     <VerifiedUserIcon color="primary" sx={{ mb: 1 }} />
@@ -315,14 +315,14 @@ export function LandingPage() {
           <Grid container spacing={4} alignItems="center">
             <Grid size={{ xs: 12, lg: 6 }}>
               <ScrollReveal delayMs={100}>
-                <MarketingImage src="/images/facturio-prestations.jpg" alt="Catalogue de prestations" float />
+                <MarketingImage src="/images/prestafacture-prestations.jpg" alt="Catalogue de prestations" float />
               </ScrollReveal>
             </Grid>
             <Grid size={{ xs: 12, lg: 6 }}>
               <Grid container spacing={2}>
                 {VERTICAL_SEGMENTS.map((seg, i) => (
                   <Grid key={seg.title} size={{ xs: 12, sm: 6 }}>
-                    <ScrollReveal delayMs={80 * i}>
+                    <ScrollReveal delayMs={70 * i}>
                       <Card variant="outlined" sx={{ borderRadius: 3, height: '100%' }}>
                         <CardContent>
                           <Typography variant="h6" fontWeight={600} gutterBottom>

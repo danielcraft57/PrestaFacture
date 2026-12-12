@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Box, Chip, LinearProgress, Stack, Typography, alpha } from '@mui/material'
-import { keyframes } from '@mui/system'
-
-const fadeIn = keyframes`
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-`
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { revealTransition } from '../motion/tokens'
 
 export type WorkflowStep = {
   src: string
@@ -25,6 +21,7 @@ type MarketingWorkflowDemoProps = {
 
 /**
  * Démo animée pas-à-pas (images Playwright) — création / envoi devis ou facture.
+ * Transitions d'étape via AnimatePresence + Motion.
  */
 export function MarketingWorkflowDemo({
   title,
@@ -35,6 +32,7 @@ export function MarketingWorkflowDemo({
 }: MarketingWorkflowDemoProps) {
   const [index, setIndex] = useState(0)
   const [progress, setProgress] = useState(0)
+  const reduce = useReducedMotion()
 
   const safeSteps = useMemo(() => steps.filter((s) => s.src), [steps])
   const current = safeSteps[index] ?? safeSteps[0]
@@ -105,27 +103,38 @@ export function MarketingWorkflowDemo({
         />
 
         <Box
-          key={current.src}
           sx={{
+            position: 'relative',
             height: frameHeight,
             overflow: 'hidden',
             bgcolor: (t) => alpha(t.palette.grey[500], 0.06),
-            animation: `${fadeIn} 0.45s ease-out`,
           }}
         >
-          <Box
-            component="img"
-            src={current.src}
-            alt={current.alt}
-            loading="lazy"
-            sx={{
-              display: 'block',
-              width: '100%',
-              height: 'auto',
-              objectFit: 'cover',
-              objectPosition: 'top center',
-            }}
-          />
+          <AnimatePresence mode="wait">
+            <Box
+              key={current.src}
+              component={motion.div}
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduce ? undefined : { opacity: 0, y: -6 }}
+              transition={reduce ? { duration: 0 } : { ...revealTransition, duration: 0.35 }}
+              sx={{ position: 'absolute', inset: 0 }}
+            >
+              <Box
+                component="img"
+                src={current.src}
+                alt={current.alt}
+                loading="lazy"
+                sx={{
+                  display: 'block',
+                  width: '100%',
+                  height: 'auto',
+                  objectFit: 'cover',
+                  objectPosition: 'top center',
+                }}
+              />
+            </Box>
+          </AnimatePresence>
         </Box>
 
         {current.caption && (
@@ -141,26 +150,24 @@ export function MarketingWorkflowDemo({
         {safeSteps.map((step, i) => (
           <Box
             key={step.src}
+            component={motion.button}
+            type="button"
             onClick={() => {
               setIndex(i)
               setProgress(0)
             }}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                setIndex(i)
-                setProgress(0)
-              }
-            }}
+            whileHover={reduce ? undefined : { scale: 1.25 }}
+            whileTap={reduce ? undefined : { scale: 0.95 }}
+            animate={{ scale: i === index ? 1.2 : 1 }}
+            transition={{ duration: 0.15 }}
             sx={{
               width: 10,
               height: 10,
               borderRadius: '50%',
               cursor: 'pointer',
+              border: 'none',
+              p: 0,
               bgcolor: i === index ? 'primary.main' : 'action.disabled',
-              transition: 'transform 150ms',
-              transform: i === index ? 'scale(1.2)' : 'scale(1)',
             }}
             aria-label={step.label}
           />

@@ -1,17 +1,7 @@
 import type { PropsWithChildren, CSSProperties } from 'react'
 import { Box } from '@mui/material'
-import { keyframes } from '@mui/system'
-import { useScrollReveal } from '../hooks/useScrollReveal'
-
-const revealUp = keyframes`
-  from { opacity: 0; transform: translateY(28px); }
-  to { opacity: 1; transform: translateY(0); }
-`
-
-const revealScale = keyframes`
-  from { opacity: 0; transform: scale(0.96); }
-  to { opacity: 1; transform: scale(1); }
-`
+import { motion, useReducedMotion } from 'motion/react'
+import { inViewOnce, revealTransition } from '../motion/tokens'
 
 type ScrollRevealProps = PropsWithChildren<{
   delayMs?: number
@@ -19,19 +9,28 @@ type ScrollRevealProps = PropsWithChildren<{
   sx?: CSSProperties
 }>
 
+/**
+ * Révèle le contenu au scroll via Motion (opacity + transform).
+ * Respecte prefers-reduced-motion : état final immédiat.
+ */
 export function ScrollReveal({ children, delayMs = 0, variant = 'up', sx }: ScrollRevealProps) {
-  const { ref, visible } = useScrollReveal<HTMLDivElement>()
+  const reduce = useReducedMotion()
+
+  if (reduce) {
+    return <Box sx={sx}>{children}</Box>
+  }
+
+  const initial =
+    variant === 'scale' ? { opacity: 0, scale: 0.96 } : { opacity: 0, y: 20 }
 
   return (
     <Box
-      ref={ref}
-      sx={{
-        opacity: visible ? 1 : 0,
-        animation: visible
-          ? `${variant === 'scale' ? revealScale : revealUp} 0.65s cubic-bezier(0.22, 1, 0.36, 1) ${delayMs}ms both`
-          : 'none',
-        ...sx,
-      }}
+      component={motion.div}
+      initial={initial}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={inViewOnce}
+      transition={{ ...revealTransition, delay: delayMs / 1000 }}
+      sx={sx}
     >
       {children}
     </Box>

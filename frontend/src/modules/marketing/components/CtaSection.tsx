@@ -1,7 +1,9 @@
 import { Box, Button, Container, Paper, Typography } from '@mui/material'
 import { Link as RouterLink } from 'react-router-dom'
+import { motion, useReducedMotion } from 'motion/react'
 import { MARKETING_CTA } from '../constants/siteContent'
 import { GA_EVENTS, trackMarketingCtaClick } from '../../../config/analyticsEvents'
+import { inViewOnce, revealScaleItem } from '../motion/tokens'
 
 type CtaSectionProps = {
   title?: string
@@ -16,6 +18,9 @@ type CtaSectionProps = {
   analyticsSection?: string
 }
 
+/**
+ * Bandeau CTA final — entrée scale légère au scroll.
+ */
 export function CtaSection({
   title = MARKETING_CTA.defaultTitle,
   subtitle = MARKETING_CTA.defaultSubtitle,
@@ -27,11 +32,18 @@ export function CtaSection({
   secondaryGaEvent,
   analyticsSection = 'cta_band',
 }: CtaSectionProps) {
+  const reduce = useReducedMotion()
+
   return (
     <Box sx={{ py: { xs: 8, md: 10 } }}>
       <Container maxWidth="md">
         <Paper
+          component={motion.div}
           elevation={0}
+          variants={reduce ? undefined : revealScaleItem}
+          initial={reduce ? false : 'hidden'}
+          whileInView={reduce ? undefined : 'visible'}
+          viewport={inViewOnce}
           sx={{
             p: { xs: 4, md: 6 },
             textAlign: 'center',
@@ -66,7 +78,8 @@ export function CtaSection({
                 color: 'primary.main',
                 fontWeight: 600,
                 px: 4,
-                '&:hover': { bgcolor: 'rgba(255,255,255,0.92)' },
+                transition: 'transform 0.2s ease, background-color 0.2s ease',
+                '&:hover': { bgcolor: 'rgba(255,255,255,0.92)', transform: 'translateY(-2px)' },
               }}
             >
               {primaryLabel}
@@ -89,7 +102,12 @@ export function CtaSection({
                   borderColor: 'rgba(255,255,255,0.8)',
                   color: 'white',
                   fontWeight: 600,
-                  '&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' },
+                  transition: 'transform 0.2s ease, background-color 0.2s ease',
+                  '&:hover': {
+                    borderColor: 'white',
+                    bgcolor: 'rgba(255,255,255,0.1)',
+                    transform: 'translateY(-2px)',
+                  },
                 }}
               >
                 {secondaryLabel}

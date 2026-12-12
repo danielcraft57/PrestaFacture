@@ -1,10 +1,12 @@
 import { Box, Button, Card, CardContent, Chip, Container, Typography, alpha } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
 import { Link as RouterLink } from 'react-router-dom'
+import { motion, useReducedMotion } from 'motion/react'
 import { CATALOG_PACKS, PRICING_ADDONS_INTRO, PRICING_PLANS, PRICING_SECTION } from '../constants/siteContent'
 import { GA_EVENTS, trackMarketingCtaClick } from '../../../config/analyticsEvents'
 import { EfactureRoadmapAlert } from './EfactureRoadmapAlert'
 import { ScrollReveal } from './ScrollReveal'
+import { hoverTransition, inViewOnce, revealUpItem, staggerContainer } from '../motion/tokens'
 
 function planCtaTo(planId: string): string {
   if (planId === 'pro' || planId === 'pro-efacture') return '/parametres/abonnement'
@@ -12,9 +14,19 @@ function planCtaTo(planId: string): string {
   return '/signup'
 }
 
+/**
+ * Cartes tarifaires avec stagger et hover Motion.
+ */
 export function PricingCards() {
+  const reduce = useReducedMotion()
+
   return (
     <Box
+      component={motion.div}
+      variants={reduce ? undefined : staggerContainer(0.07)}
+      initial={reduce ? false : 'hidden'}
+      whileInView={reduce ? undefined : 'visible'}
+      viewport={inViewOnce}
       sx={{
         display: 'grid',
         gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(4, 1fr)' },
@@ -23,89 +35,100 @@ export function PricingCards() {
       }}
     >
       {PRICING_PLANS.map((plan) => (
-        <Card
+        <Box
           key={plan.id}
-          elevation={plan.highlighted ? 8 : 1}
-          sx={{
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            position: 'relative',
-            border: plan.highlighted ? 2 : 1,
-            borderColor:
-              plan.id === 'pro-efacture'
-                ? 'warning.main'
-                : plan.highlighted
-                  ? 'primary.main'
-                  : 'divider',
-            bgcolor:
-              plan.id === 'pro-efacture'
-                ? (t) => alpha(t.palette.warning.main, 0.06)
-                : plan.highlighted
-                  ? (t) => alpha(t.palette.primary.main, 0.04)
-                  : 'background.paper',
-            transition: 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease',
-            '&:hover': {
-              transform: plan.highlighted ? 'translateY(-8px) scale(1.02)' : 'translateY(-6px)',
-              boxShadow: 12,
-            },
-          }}
+          component={motion.div}
+          variants={reduce ? undefined : revealUpItem}
+          whileHover={
+            reduce
+              ? undefined
+              : plan.highlighted
+                ? { y: -8, scale: 1.02 }
+                : { y: -6 }
+          }
+          transition={hoverTransition}
+          sx={{ height: '100%' }}
         >
-          {plan.badge && (
-            <Chip
-              label={plan.badge}
-              color={plan.id === 'pro-efacture' ? 'warning' : plan.highlighted ? 'primary' : 'default'}
-              size="small"
-              sx={{ position: 'absolute', top: 16, right: 16, fontWeight: 700 }}
-            />
-          )}
-          <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
-            <Typography variant="overline" color="text.secondary">
-              {plan.name}
-            </Typography>
-            <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, my: 1 }}>
-              <Typography variant="h3" fontWeight={800}>
-                {plan.price}
+          <Card
+            elevation={plan.highlighted ? 8 : 1}
+            sx={{
+              height: '100%',
+              display: 'flex',
+              flexDirection: 'column',
+              position: 'relative',
+              border: plan.highlighted ? 2 : 1,
+              borderColor:
+                plan.id === 'pro-efacture'
+                  ? 'warning.main'
+                  : plan.highlighted
+                    ? 'primary.main'
+                    : 'divider',
+              bgcolor:
+                plan.id === 'pro-efacture'
+                  ? (t) => alpha(t.palette.warning.main, 0.06)
+                  : plan.highlighted
+                    ? (t) => alpha(t.palette.primary.main, 0.04)
+                    : 'background.paper',
+              transition: 'box-shadow 0.3s ease',
+              '&:hover': { boxShadow: 12 },
+            }}
+          >
+            {plan.badge && (
+              <Chip
+                label={plan.badge}
+                color={plan.id === 'pro-efacture' ? 'warning' : plan.highlighted ? 'primary' : 'default'}
+                size="small"
+                sx={{ position: 'absolute', top: 16, right: 16, fontWeight: 700 }}
+              />
+            )}
+            <CardContent sx={{ flexGrow: 1, p: 3, display: 'flex', flexDirection: 'column' }}>
+              <Typography variant="overline" color="text.secondary">
+                {plan.name}
               </Typography>
-              <Typography variant="body2" color="text.secondary">
-                {plan.period}
+              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.5, my: 1 }}>
+                <Typography variant="h3" fontWeight={800}>
+                  {plan.price}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">
+                  {plan.period}
+                </Typography>
+              </Box>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2, minHeight: 48 }}>
+                {plan.description}
               </Typography>
-            </Box>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, minHeight: 48 }}>
-              {plan.description}
-            </Typography>
-            <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', flexGrow: 1, mb: 3 }}>
-              {plan.features.map((f) => (
-                <Box
-                  component="li"
-                  key={f}
-                  sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', py: 0.75 }}
-                >
-                  <CheckIcon sx={{ fontSize: 18, color: 'primary.main', mt: 0.25 }} />
-                  <Typography variant="body2">{f}</Typography>
-                </Box>
-              ))}
-            </Box>
-            <Button
-              component={RouterLink}
-              to={planCtaTo(plan.id)}
-              variant={plan.highlighted || plan.id === 'pro-efacture' ? 'contained' : 'outlined'}
-              color={plan.id === 'pro-efacture' ? 'warning' : 'primary'}
-              fullWidth
-              size="large"
-              onClick={() =>
-                trackMarketingCtaClick({
-                  event: GA_EVENTS.CTA_PRICING,
-                  label: plan.cta,
-                  destination: planCtaTo(plan.id),
-                  section: `pricing_${plan.id}`,
-                })
-              }
-            >
-              {plan.cta}
-            </Button>
-          </CardContent>
-        </Card>
+              <Box component="ul" sx={{ m: 0, p: 0, listStyle: 'none', flexGrow: 1, mb: 3 }}>
+                {plan.features.map((f) => (
+                  <Box
+                    component="li"
+                    key={f}
+                    sx={{ display: 'flex', gap: 1, alignItems: 'flex-start', py: 0.75 }}
+                  >
+                    <CheckIcon sx={{ fontSize: 18, color: 'primary.main', mt: 0.25 }} />
+                    <Typography variant="body2">{f}</Typography>
+                  </Box>
+                ))}
+              </Box>
+              <Button
+                component={RouterLink}
+                to={planCtaTo(plan.id)}
+                variant={plan.highlighted || plan.id === 'pro-efacture' ? 'contained' : 'outlined'}
+                color={plan.id === 'pro-efacture' ? 'warning' : 'primary'}
+                fullWidth
+                size="large"
+                onClick={() =>
+                  trackMarketingCtaClick({
+                    event: GA_EVENTS.CTA_PRICING,
+                    label: plan.cta,
+                    destination: planCtaTo(plan.id),
+                    section: `pricing_${plan.id}`,
+                  })
+                }
+              >
+                {plan.cta}
+              </Button>
+            </CardContent>
+          </Card>
+        </Box>
       ))}
     </Box>
   )
@@ -177,14 +200,16 @@ export function PricingSection({ showTitle = true }: { showTitle?: boolean }) {
     <Box sx={{ py: { xs: 8, md: 10 } }}>
       <Container maxWidth="lg">
         {showTitle && (
-          <Box sx={{ textAlign: 'center', mb: 6 }}>
-            <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', md: '2.25rem' }, fontWeight: 700, mb: 1.5 }}>
-              {PRICING_SECTION.title}
-            </Typography>
-            <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, maxWidth: 600, mx: 'auto' }}>
-              {PRICING_SECTION.subtitle}
-            </Typography>
-          </Box>
+          <ScrollReveal>
+            <Box sx={{ textAlign: 'center', mb: 6 }}>
+              <Typography variant="h2" sx={{ fontSize: { xs: '1.75rem', md: '2.25rem' }, fontWeight: 700, mb: 1.5 }}>
+                {PRICING_SECTION.title}
+              </Typography>
+              <Typography variant="h6" color="text.secondary" sx={{ fontWeight: 400, maxWidth: 600, mx: 'auto' }}>
+                {PRICING_SECTION.subtitle}
+              </Typography>
+            </Box>
+          </ScrollReveal>
         )}
         <EfactureRoadmapAlert sx={{ mb: 4, maxWidth: 720, mx: 'auto' }} />
         <PricingCards />
